@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico Forense de Candidatos | «Sistema Operativo Vivo ALPHA»</title>
+    <meta name="description" content="Herramienta basada en «La Jugada Maestra» por «El ArtEZano De La Política» para evaluar candidatos con rigor forense">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --zafiro: #0F52BA;
+            --medianoche: #082567;
+            --acero: #4682B4;
+            --glaciar: #B0C4DE;
+            --perlado: #F9F8FF;
+            --pizarra: #708090;
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font-body);
+            background: linear-gradient(135deg, var(--medianoche) 0%, var(--zafiro) 100%);
+            color: var(--perlado);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.15;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--perlado);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 5rem 0;
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        .logo {
+            max-width: 200px;
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 4px 20px rgba(15, 82, 186, 0.5));
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--perlado) 0%, var(--glaciar) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            color: var(--glaciar);
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+        
+        .intro-text {
+            background: rgba(15, 82, 186, 0.2);
+            border: 2px solid var(--acero);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 3rem 0;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+        
+        .intro-text p {
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .intro-text strong { color: var(--glaciar); }
+        
+        .candidate-form {
+            background: rgba(8, 37, 103, 0.6);
+            border: 2px solid var(--zafiro);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 3rem 0;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+        
+        .form-section-title {
+            color: var(--glaciar);
+            font-size: 1.3rem;
+            margin: 3rem 0 2rem 0;
+            border-bottom: 2px solid var(--acero);
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--glaciar);
+            font-size: 1.1rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--acero);
+            border-radius: 12px;
+            background: rgba(249, 248, 255, 0.1);
+            color: var(--perlado);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--glaciar);
+            background: rgba(249, 248, 255, 0.15);
+            box-shadow: 0 0 0 4px rgba(176, 196, 222, 0.2);
+        }
+        
+        .form-group select option {
+            background: var(--medianoche);
+            color: var(--perlado);
+        }
+        
+        .form-group small {
+            color: var(--glaciar);
+            font-size: 0.9rem;
+            display: block;
+            margin-top: 0.5rem;
+        }
+        
+        .info-box {
+            background: rgba(176, 196, 222, 0.1);
+            border-left: 4px solid var(--glaciar);
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border-radius: 8px;
+        }
+        
+        .info-box p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .btn-start {
+            width: 100%;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--zafiro) 0%, var(--acero) 100%);
+            border: none;
+            border-radius: 12px;
+            color: var(--perlado);
+            font-family: var(--font-body);
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(15, 82, 186, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(15, 82, 186, 0.6);
+        }
+        
+        .criterio-section {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .criterio-section.active { display: block; }
+        
+        .criterio-header {
+            background: linear-gradient(135deg, var(--zafiro) 0%, var(--medianoche) 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            border: 3px solid var(--glaciar);
+            box-shadow: 0 8px 32px rgba(15, 82, 186, 0.3);
+        }
+        
+        .criterio-numero {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            color: var(--glaciar);
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .criterio-titulo {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 900;
+            margin-bottom: 1rem;
+            color: var(--perlado);
+        }
+        
+        .criterio-descripcion {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: var(--glaciar);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .pregunta {
+            background: rgba(8, 37, 103, 0.5);
+            border: 2px solid var(--acero);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.4s ease-out both;
+        }
+        
+        .pregunta:hover {
+            border-color: var(--glaciar);
+            transform: translateX(5px);
+        }
+        
+        .pregunta-numero {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--glaciar);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .pregunta-texto {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            color: var(--perlado);
+        }
+        
+        .opciones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .opcion { position: relative; }
+        
+        .opcion input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .opcion label {
+            display: block;
+            padding: 1rem;
+            border: 2px solid var(--pizarra);
+            border-radius: 12px;
+            background: rgba(112, 128, 144, 0.2);
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        
+        .opcion input[type="radio"]:checked + label {
+            background: var(--zafiro);
+            border-color: var(--glaciar);
+            box-shadow: 0 4px 16px rgba(15, 82, 186, 0.5);
+            transform: scale(1.05);
+        }
+        
+        .opcion.no input[type="radio"]:checked + label {
+            background: var(--pizarra);
+        }
+        
+        .opcion label:hover {
+            border-color: var(--glaciar);
+            transform: translateY(-2px);
+        }
+        
+        .navigation {
+            display: flex;
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+        
+        .btn-nav {
+            flex: 1;
+            padding: 1.2rem;
+            border: 2px solid var(--acero);
+            border-radius: 12px;
+            background: rgba(70, 130, 180, 0.3);
+            color: var(--perlado);
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        .btn-nav:hover:not(:disabled) {
+            background: var(--acero);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(70, 130, 180, 0.4);
+        }
+        
+        .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+        
+        .btn-nav.primary {
+            background: linear-gradient(135deg, var(--zafiro) 0%, var(--acero) 100%);
+            border-color: var(--glaciar);
+        }
+        
+        .progress-container { margin: 3rem 0; }
+        
+        .progress-text {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            color: var(--glaciar);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(112, 128, 144, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--zafiro) 0%, var(--glaciar) 100%);
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(176, 196, 222, 0.6);
+        }
+        
+        .resultados { display: none; }
+        .resultados.active { display: block; }
+        
+        .resultado-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 3rem;
+            background: linear-gradient(135deg, var(--medianoche) 0%, var(--zafiro) 100%);
+            border-radius: 20px;
+            border: 3px solid var(--glaciar);
+        }
+        
+        .resultado-header h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+        
+        .candidato-analizado {
+            font-size: 1.5rem;
+            color: var(--glaciar);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .cargo-analizado {
+            font-size: 1.1rem;
+            color: var(--acero);
+        }
+        
+        .promedio-final {
+            background: linear-gradient(135deg, var(--zafiro) 0%, var(--acero) 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            margin: 3rem 0;
+            border: 3px solid var(--glaciar);
+            box-shadow: 0 12px 40px rgba(15, 82, 186, 0.4);
+        }
+        
+        .promedio-final h3 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .calificacion-grande {
+            font-family: var(--font-display);
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin: 1rem 0;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .interpretacion {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+        
+        .resultado-criterio {
+            background: rgba(8, 37, 103, 0.5);
+            border: 2px solid var(--acero);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .resultado-criterio:hover {
+            border-color: var(--glaciar);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 24px rgba(15, 82, 186, 0.3);
+        }
+        
+        .resultado-criterio h4 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--glaciar);
+        }
+        
+        .puntaje-criterio {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .puntaje-numero {
+            font-family: var(--font-mono);
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        
+        .barra-puntaje {
+            flex: 1;
+            margin-left: 2rem;
+            height: 20px;
+            background: rgba(112, 128, 144, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .barra-puntaje-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--zafiro) 0%, var(--glaciar) 100%);
+            transition: width 1s ease;
+            box-shadow: 0 0 10px rgba(176, 196, 222, 0.8);
+        }
+        
+        .conclusion {
+            background: rgba(15, 82, 186, 0.2);
+            border: 2px solid var(--glaciar);
+            border-radius: 16px;
+            padding: 3rem;
+            margin: 3rem 0;
+            backdrop-filter: blur(10px);
+        }
+        
+        .conclusion h3 {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+        }
+        
+        .conclusion p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            color: var(--glaciar);
+        }
+        
+        .btn-reiniciar {
+            width: 100%;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--acero) 0%, var(--zafiro) 100%);
+            border: 2px solid var(--glaciar);
+            border-radius: 12px;
+            color: var(--perlado);
+            font-family: var(--font-body);
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            margin-top: 3rem;
+        }
+        
+        .btn-reiniciar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(70, 130, 180, 0.6);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 5rem 2rem;
+            margin-top: 5rem;
+            background: rgba(8, 37, 103, 0.4);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid var(--acero);
+        }
+        
+        .footer-logo {
+            max-width: 150px;
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 2px 10px rgba(15, 82, 186, 0.5));
+        }
+        
+        .contacto {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--glaciar);
+        }
+        
+        .contacto a {
+            color: var(--perlado);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        
+        .contacto a:hover { color: var(--glaciar); }
+        
+        .firma {
+            margin-top: 2rem;
+            font-size: 0.95rem;
+            color: var(--pizarra);
+            font-style: italic;
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .opciones { grid-template-columns: 1fr; }
+            .navigation { flex-direction: column; }
+            .calificacion-grande { font-size: 4rem; }
+            .puntaje-criterio { flex-direction: column; align-items: flex-start; }
+            .barra-puntaje { width: 100%; margin-left: 0; margin-top: 1rem; }
+        }
+        
+        .hidden { display: none !important; }
+        
+        .mensaje-envio {
+            background: linear-gradient(135deg, var(--zafiro) 0%, var(--acero) 100%);
+            border: 2px solid var(--glaciar);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .mensaje-envio h3 {
+            margin-bottom: 1rem;
+            color: var(--perlado);
+        }
+        
+        .mensaje-envio p {
+            margin-bottom: 0.5rem;
+        }
+        
+        /* ============================================ */
+        /* ESTILOS PARA BANDERAS ROJAS */
+        /* ============================================ */
+        
+        input[name="bandera1"]:checked + label,
+        input[name="bandera2"]:checked + label,
+        input[name="bandera3"]:checked + label {
+            background: var(--zafiro) !important;
+            border-color: var(--glaciar) !important;
+            box-shadow: 0 4px 16px rgba(15, 82, 186, 0.5);
+            transform: scale(1.05);
+        }
+        
+        input[name="bandera1"]:checked + label:hover,
+        input[name="bandera2"]:checked + label:hover,
+        input[name="bandera3"]:checked + label:hover {
+            transform: scale(1.05);
+        }
+        
+        .pregunta.bloqueada {
+            opacity: 0.5;
+            background: rgba(112, 128, 144, 0.2) !important;
+            border-color: var(--pizarra) !important;
+            position: relative;
+            pointer-events: none;
+        }
+        
+        .pregunta.bloqueada::before {
+            content: "🚫 BLOQUEADA POR BANDERA ROJA";
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: #FF6B6B;
+            color: var(--medianoche);
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            z-index: 10;
+        }
+        
+        .pregunta.bloqueada .opcion input,
+        .pregunta.bloqueada .opcion label {
+            cursor: not-allowed !important;
+            pointer-events: none !important;
+        }
+    
+        /* PROTOCOLO CIUDADANO */
+        .protocolo-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8, 37, 103, 0.95); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 2rem; overflow-y: auto; }
+        .protocolo-overlay.hidden { display: none; }
+        .protocolo-modal { background: white; color: #082567; border-radius: 20px; max-width: 800px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 60px rgba(0, 0, 0, 0.3); animation: slideInUp 0.5s ease-out; }
+        .protocolo-header { background: linear-gradient(135deg, #B0C4DE 0%, #F9F8FF 100%); padding: 2.5rem; border-radius: 20px 20px 0 0; text-align: center; }
+        .protocolo-body { padding: 2.5rem; }
+        .principio-card { background: rgba(15, 82, 186, 0.05); padding: 1rem; border-radius: 8px; border-left: 3px solid #0F52BA; margin-bottom: 0.5rem; }
+        .checkbox-card { display: flex; align-items: flex-start; gap: 1rem; padding: 1.2rem; background: #F9F9F9; border: 2px solid #E0E0E0; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; margin-bottom: 0.8rem; }
+        .checkbox-card:hover { background: #F0F7FF; border-color: #0F52BA; transform: translateX(5px); }
+        .checkbox-card input[type="checkbox"] { width: 24px; height: 24px; cursor: pointer; flex-shrink: 0; margin-top: 2px; }
+        .checkbox-card.checked { background: #E3F2FD; border-color: #0F52BA; }
+        .checkbox-text { font-size: 1.05rem; line-height: 1.5; color: #333; }
+        .btn-protocolo-disabled { background: #BDBDBD; color: white; padding: 1.2rem 3rem; font-size: 1.2rem; font-weight: 700; border: none; border-radius: 12px; cursor: not-allowed; }
+        .btn-protocolo-enabled { background: linear-gradient(135deg, #0F52BA 0%, #4682B4 100%); color: white; padding: 1.2rem 3rem; font-size: 1.2rem; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(15, 82, 186, 0.3); }
+        .btn-protocolo-enabled:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(15, 82, 186, 0.4); }
+        .btn-descargar-protocolo { background: white; color: #0F52BA; padding: 1rem 2rem; font-size: 1rem; font-weight: 600; border: 2px solid #0F52BA; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; }
+        .btn-descargar-protocolo:hover { background: #0F52BA; color: white; transform: translateY(-2px); }
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) { .protocolo-modal { margin: 1rem; max-height: 95vh; } .protocolo-header { padding: 1.5rem; } .protocolo-body { padding: 1.5rem; } }
+
+        /* CARDS DE PRIVACIDAD */
+        .opcion-privacidad-card { transition: all 0.3s ease; }
+        .opcion-privacidad-card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(15, 82, 186, 0.3); border-color: var(--zafiro) !important; }
+        .opcion-privacidad-card.selected { border-color: var(--zafiro) !important; background: rgba(15, 82, 186, 0.2) !important; box-shadow: 0 0 20px rgba(15, 82, 186, 0.4); }
+        .nota-resultados-disclaimer { background: rgba(255, 193, 7, 0.15); border: 3px solid #FFC107; border-radius: 15px; padding: 2rem; margin: 2rem 0; text-align: center; }
+        .nota-resultados-disclaimer h3 { color: #F57C00; font-size: 1.4rem; margin-bottom: 1rem; font-family: var(--font-display); }
+        .nota-resultados-disclaimer p { font-size: 1.1rem; line-height: 1.7; color: #555; }
+</style>
+</head>
+<body>
+<!-- PROTOCOLO CIUDADANO -->
+<div id="protocolo-screen" class="protocolo-overlay">
+    <div class="protocolo-modal">
+        <div class="protocolo-header">
+            <h2 style="font-family: var(--font-display); font-size: 2rem; color: #0F52BA; margin-bottom: 1rem;">
+                Protocolo Ciudadano de Evaluacion Forense Responsable
+            </h2>
+            <p style="font-size: 1rem; color: #708090;">
+                Esta herramienta es para <strong>pensar mejor</strong>, no para confirmar prejuicios.
+            </p>
+            <p style="font-size: 0.85rem; color: #999; margin-top: 0.5rem;">Version v1.0 | Enero 2026</p>
+        </div>
+
+        <div class="protocolo-body">
+            <div style="background: rgba(15, 82, 186, 0.1); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+                <h3 style="color: #0F52BA; margin-bottom: 1rem;">Proposito</h3>
+                <p style="line-height: 1.7;">
+                    Este protocolo busca <strong>reducir sesgos personales</strong>, ordenar la evidencia y aumentar la legitimidad del Diagnostico Forense.
+                </p>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3 style="color: #0F52BA; margin-bottom: 1rem;">Principios rectores</h3>
+                <div class="principio-card"><p>✓ Ninguna opinion vale mas que un hecho comprobable.</p></div>
+                <div class="principio-card"><p>✓ Un solo dato nunca decide. Importa el patron.</p></div>
+                <div class="principio-card"><p>✓ Dudar es sano; confirmar es obligatorio.</p></div>
+                <div class="principio-card"><p>✓ Si no puedes explicarlo, no lo des por valido.</p></div>
+            </div>
+
+            <div style="background: rgba(255, 193, 7, 0.1); border-left: 4px solid #FFC107; padding: 1.5rem; margin-bottom: 2rem;">
+                <h3 style="color: #F57C00; margin-bottom: 1rem;">Antes de continuar:</h3>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 0.5rem;">• No toda percepcion es evidencia</li>
+                    <li style="margin-bottom: 0.5rem;">• Un solo hecho no define una trayectoria</li>
+                    <li style="margin-bottom: 0.5rem;">• Evaluar es ejercer poder</li>
+                    <li style="margin-bottom: 0.5rem;">• Nadie es totalmente bueno o malo</li>
+                </ul>
+            </div>
+
+            <div style="background: rgba(76, 175, 80, 0.1); border: 2px solid #4CAF50; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                <h3 style="color: #2E7D32; margin-bottom: 1rem;">Proteccion de Privacidad</h3>
+                <p style="margin-bottom: 1rem;">Solo guardamos: fecha/hora de aceptacion y version del protocolo</p>
+                <p><strong style="color: #C62828;">NO guardamos:</strong> Tu nombre, opiniones, ni resultados</p>
+            </div>
+
+            <div style="background: white; color: #082567; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                <h3 style="color: #0F52BA; margin-bottom: 1.5rem; text-align: center;">Declaracion de Uso Responsable</h3>
+                <p style="margin-bottom: 1.5rem;">Marca todas las casillas para continuar:</p>
+                
+                <label class="checkbox-card">
+                    <input type="checkbox" id="check1" onchange="verificarChecklist()">
+                    <span class="checkbox-text">He verificado informacion mas alla de redes sociales</span>
+                </label>
+                
+                <label class="checkbox-card">
+                    <input type="checkbox" id="check2" onchange="verificarChecklist()">
+                    <span class="checkbox-text">Puedo identificar al menos una fuente confiable</span>
+                </label>
+                
+                <label class="checkbox-card">
+                    <input type="checkbox" id="check3" onchange="verificarChecklist()">
+                    <span class="checkbox-text">Estoy dispuesto a revisar mi evaluacion si aparece nueva informacion</span>
+                </label>
+                
+                <label class="checkbox-card">
+                    <input type="checkbox" id="check4" onchange="verificarChecklist()">
+                    <span class="checkbox-text">Entiendo que el resultado orienta, no sentencia</span>
+                </label>
+
+                <label class="checkbox-card">
+                    <input type="checkbox" id="check5" onchange="verificarChecklist()">
+                    <span class="checkbox-text">Aplicaria este criterio a un candidato que si me gusta</span>
+                </label>
+
+                <label class="checkbox-card">
+                    <input type="checkbox" id="check6" onchange="verificarChecklist()">
+                    <span class="checkbox-text">Puedo explicar mi evaluacion sin insultar</span>
+                </label>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button id="btn-continuar-protocolo" class="btn-protocolo-disabled" disabled onclick="cerrarProtocolo()">
+                        Acepto y continuo al Diagnostico
+                    </button>
+                    <p id="mensaje-checklist" style="margin-top: 1rem; color: #F57C00; font-size: 0.95rem;">
+                        Debes marcar todas las casillas para continuar
+                    </p>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; text-align: center;">
+                <button class="btn-descargar-protocolo" onclick="descargarProtocoloPDF()">
+                    Descargar Protocolo Completo
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header class="header">
+            <img src="https://i.imgur.com/twSFmew.png" alt="ALPHAS Consulting" class="logo">
+            <h1>Diagnóstico Forense de Candidatos</h1>
+            <p class="subtitle">Herramienta Ciudadana de Análisis Electoral</p>
+        </header>
+        
+        <section class="intro-text">
+            <p><strong>¿Cansado de elegir "el menos malo"?</strong></p>
+            <p>Esta herramienta te permite aplicar <strong>5 criterios forenses</strong> para evaluar candidatos con rigor y criterio profesional basados en «La Jugada Maestra» por «El ArtEZano De La Política».</p>
+            <p>No más promesas vacías. <strong>Es hora de elegir con dignidad y visión compartida.</strong></p>
+            <p>🔍 Analiza • 📊 Califica • ✨ Decide con criterio • 🧵 Teje «Esperanzía»</p>
+        </section>
+        
+        
+        <!-- ELECCIÓN DE PRIVACIDAD -->
+        <section id="eleccion-privacidad" class="candidate-form">
+            <h2 style="font-family: var(--font-display); font-size: 2rem; margin-bottom: 2rem; text-align: center; color: var(--glaciar);">
+                🔒 Privacidad y Datos Personales
+            </h2>
+            
+            <div class="info-box" style="background: rgba(76, 175, 80, 0.15); border: 3px solid #4CAF50; margin-bottom: 2rem;">
+                <p style="font-size: 1.1rem; line-height: 1.7; margin-bottom: 1rem;">
+                    <strong style="color: #2E7D32;">🛡️ Tu privacidad es importante</strong>
+                </p>
+                <p style="line-height: 1.6;">
+                    Puedes usar esta herramienta de <strong>dos formas</strong>:
+                </p>
+            </div>
+
+            <div style="display: grid; gap: 2rem; margin: 2rem 0;">
+                <!-- OPCIÓN 1: SIN GUARDAR DATOS -->
+                <div class="opcion-privacidad-card" onclick="seleccionarPrivacidad('sin-guardar')" id="card-sin-guardar" style="background: rgba(255, 255, 255, 0.1); border: 3px solid var(--glaciar); border-radius: 20px; padding: 2rem; cursor: pointer; transition: all 0.3s ease;">
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <input type="radio" name="opcion-privacidad" id="radio-sin-guardar" value="sin-guardar" style="width: 24px; height: 24px; margin-right: 1rem; cursor: pointer;">
+                        <h3 style="font-family: var(--font-display); font-size: 1.5rem; color: var(--glaciar); margin: 0;">
+                            📊 Solo ver resultados en pantalla
+                        </h3>
+                    </div>
+                    <p style="line-height: 1.6; margin-left: 2.5rem;">
+                        <strong>NO proporcionas datos personales.</strong><br>
+                        Completas el diagnóstico anónimamente, ves los resultados en pantalla y puedes descargarlos en tu dispositivo.
+                    </p>
+                    <p style="margin-left: 2.5rem; margin-top: 1rem; color: var(--glaciar); font-size: 0.95rem;">
+                        ✓ Máxima privacidad<br>
+                        ✓ Sin registro<br>
+                        ✓ Descarga local de resultados
+                    </p>
+                </div>
+
+                <!-- OPCIÓN 2: CON GUARDAR DATOS -->
+                <div class="opcion-privacidad-card" onclick="seleccionarPrivacidad('con-guardar')" id="card-con-guardar" style="background: rgba(255, 255, 255, 0.1); border: 3px solid var(--glaciar); border-radius: 20px; padding: 2rem; cursor: pointer; transition: all 0.3s ease;">
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <input type="radio" name="opcion-privacidad" id="radio-con-guardar" value="con-guardar" style="width: 24px; height: 24px; margin-right: 1rem; cursor: pointer;">
+                        <h3 style="font-family: var(--font-display); font-size: 1.5rem; color: var(--glaciar); margin: 0;">
+                            📧 Recibir resultados por correo/WhatsApp
+                        </h3>
+                    </div>
+                    <p style="line-height: 1.6; margin-left: 2.5rem;">
+                        <strong>Proporcionas tus datos de contacto.</strong><br>
+                        Recibes los resultados por email y/o WhatsApp. Tus datos nos permiten construir una base territorial para fortalecer la democracia participativa.
+                    </p>
+                    <p style="margin-left: 2.5rem; margin-top: 1rem; color: var(--glaciar); font-size: 0.95rem;">
+                        ✓ Resultados por email/WhatsApp<br>
+                        ✓ Contribuyes a la base de datos territorial<br>
+                        ✓ Posibilidad de contacto para seguimiento
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-box" style="background: rgba(255, 193, 7, 0.15); border-left: 4px solid #FFC107; margin: 2rem 0;">
+                <p style="font-size: 0.95rem; line-height: 1.6;">
+                    <strong>📌 Nota importante:</strong> En ambos casos, solo guardamos la fecha/hora del diagnóstico y la versión del protocolo. 
+                    <strong>NUNCA guardamos tus respuestas ni las calificaciones del candidato</strong> sin tu consentimiento explícito.
+                </p>
+            </div>
+
+            <button id="btn-continuar-privacidad" class="btn-start" onclick="continuarSegunPrivacidad()" disabled style="opacity: 0.5; cursor: not-allowed;">
+                🔒 Selecciona una opción para continuar
+            </button>
+        </section>
+
+<section id="inicio" class="candidate-form hidden">
+            <h2 style="font-family: var(--font-display); font-size: 2rem; margin-bottom: 2rem; text-align: center; color: var(--glaciar);">
+                Comencemos el Análisis Forense
+            </h2>
+            
+            <div class="info-box">
+                <p><strong style="color: var(--glaciar);">📋 Tus datos:</strong> La información que proporciones nos permite enviarte los resultados y construir una base de datos territorial para fortalecer la democracia participativa.</p>
+            </div>
+            
+            <h3 class="form-section-title">👤 Tus Datos</h3>
+            
+            <div class="form-group">
+                <label for="nombreUsuario">Tu Nombre Completo *</label>
+                <input type="text" id="nombreUsuario" placeholder="Ej: María González López" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="emailUsuario">Tu Correo Electrónico *</label>
+                <input type="email" id="emailUsuario" placeholder="tu.email@ejemplo.com" required>
+                <small>📧 Recibirás los resultados del análisis en este correo</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="telefonoUsuario">Tu Teléfono (Opcional - para WhatsApp)</label>
+                <input type="tel" id="telefonoUsuario" placeholder="Ej: 3193864348">
+                <small>📱 Si lo proporcionas, también recibirás los resultados por WhatsApp</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="municipioUsuario">Tu Municipio *</label>
+                <input type="text" id="municipioUsuario" placeholder="Ej: Bogotá" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="sectorUsuario">Tu Sector/Comuna *</label>
+                <input type="text" id="sectorUsuario" placeholder="Ej: Usaquén, Comuna 1" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="barrioUsuario">Tu Barrio *</label>
+                <input type="text" id="barrioUsuario" placeholder="Ej: Santa Bárbara" required>
+            </div>
+            
+            <h3 class="form-section-title">🎯 Candidato a Analizar</h3>
+            
+            <div class="form-group">
+                <label for="nombreCandidato">Nombre del Candidato *</label>
+                <input type="text" id="nombreCandidato" placeholder="Ej: Juan Pérez" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="cargo">Cargo al que aspira *</label>
+                <select id="cargo" required>
+                    <option value="">Seleccione un cargo...</option>
+                    <option value="Alcaldía">Alcaldía</option>
+                    <option value="Gobernación">Gobernación</option>
+                    <option value="Congreso - Cámara">Congreso - Cámara de Representantes</option>
+                    <option value="Congreso - Senado">Congreso - Senado</option>
+                    <option value="Presidencia">Presidencia</option>
+                    <option value="Concejo">Concejo Municipal</option>
+                    <option value="Asamblea">Asamblea Departamental</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+            
+            <button class="btn-start" onclick="irABanderasRojas()">
+                🚀 Continuar al Análisis Forense
+            </button>
+        </section>
+        
+        <!-- ============================================ -->
+        <!-- SECCIÓN DE BANDERAS ROJAS -->
+        <!-- ============================================ -->
+        <section id="banderas-rojas" class="section-form hidden">
+            <h2 style="font-family: var(--font-display); font-size: 2.5rem; margin-bottom: 2rem; text-align: center; color: #FF6B6B;">
+                🚨 Filtros Forenses Preliminares
+            </h2>
+            
+            <div style="background: rgba(255, 107, 107, 0.15); border: 2px solid #FF6B6B; border-radius: 12px; padding: 1.5rem; margin: 1.5rem 0;">
+                <h4 style="color: #FF6B6B; margin-bottom: 1rem; font-size: 1.2rem;">⚖️ ¿Qué son las Banderas Rojas?</h4>
+                <p style="line-height: 1.6;">Son indicadores críticos que pueden descalificar automáticamente varios criterios del diagnóstico. Si un candidato presenta estas señales, significa que no cumple con mínimos éticos no negociables para el servicio público.</p>
+                <p style="margin-top: 1rem;"><strong>Importante:</strong> Estas preguntas son forenses, no políticas. Buscan proteger la democracia de riesgos estructurales.</p>
+            </div>
+            
+            <!-- BANDERA ROJA 1: GASTO DE DINERO -->
+            <div class="bandera-roja-section" style="background: rgba(8, 37, 103, 0.8); border: 3px solid #FF6B6B; border-radius: 20px; padding: 2.5rem; margin: 2rem 0;">
+                <h3 style="color: #FF6B6B; text-align: center; margin-bottom: 1.5rem; font-family: var(--font-display); font-size: 1.8rem;">
+                    <span style="background: #FF6B6B; color: #082567; padding: 0.3rem 0.8rem; border-radius: 8px; margin-right: 0.5rem; font-size: 0.9rem; font-weight: 700; font-family: var(--font-mono);">FILTRO 1</span>
+                    Financiación de Campaña
+                </h3>
+                
+                <p style="font-size: 1.1rem; line-height: 1.7; margin-bottom: 1.5rem;">
+                    ¿La campaña del candidato muestra un <strong>despliegue económico desproporcionado</strong>? (Publicidad masiva en medios tradicionales y digitales, grandes movilizaciones con transporte pagado, eventos costosos con música/trago/comida, alta presencia en vallas y propaganda, etc.)
+                </p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+                    <div style="position: relative;">
+                        <input type="radio" name="bandera1" id="bandera1-no" value="0" style="position: absolute; opacity: 0; cursor: pointer;">
+                        <label for="bandera1-no" style="display: block; padding: 1.2rem; border: 2px solid #708090; border-radius: 12px; text-align: center; cursor: pointer; background: rgba(112, 128, 144, 0.2); transition: all 0.3s ease; font-weight: 600;">
+                            ✓ NO - Campaña austera y coherente
+                        </label>
+                    </div>
+                    <div style="position: relative;">
+                        <input type="radio" name="bandera1" id="bandera1-si" value="1" style="position: absolute; opacity: 0; cursor: pointer;">
+                        <label for="bandera1-si" style="display: block; padding: 1.2rem; border: 2px solid #708090; border-radius: 12px; text-align: center; cursor: pointer; background: rgba(112, 128, 144, 0.2); transition: all 0.3s ease; font-weight: 600;">
+                            🚩 SÍ - Gran despliegue económico
+                        </label>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(255, 107, 107, 0.15); border: 2px solid #FF6B6B; padding: 1.5rem; border-radius: 12px; margin-top: 1.5rem;">
+                    <p><strong>⚠️ Si la respuesta es SÍ:</strong> Este indicador sugiere posible financiación irregular o clientelismo. Se bloquearán automáticamente <strong>6 preguntas</strong> relacionadas con sensibilidad social, transparencia patrimonial y coherencia ética.</p>
+                </div>
+            </div>
+            
+            <!-- BANDERA ROJA 2: NEPOTISMO -->
+            <div class="bandera-roja-section" style="background: rgba(8, 37, 103, 0.8); border: 3px solid #FF6B6B; border-radius: 20px; padding: 2.5rem; margin: 2rem 0;">
+                <h3 style="color: #FF6B6B; text-align: center; margin-bottom: 1.5rem; font-family: var(--font-display); font-size: 1.8rem;">
+                    <span style="background: #FF6B6B; color: #082567; padding: 0.3rem 0.8rem; border-radius: 8px; margin-right: 0.5rem; font-size: 0.9rem; font-weight: 700; font-family: var(--font-mono);">FILTRO 2</span>
+                    Nepotismo y Dinastías Políticas
+                </h3>
+                
+                <p style="font-size: 1.1rem; line-height: 1.7; margin-bottom: 1.5rem;">
+                    ¿Algún <strong>familiar directo</strong> del candidato (padre, madre, hermano/a, hijo/a, cónyuge) ocupa o ha ocupado recientemente un cargo de elección popular que sirva como plataforma política o mediática para esta candidatura?
+                </p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+                    <div style="position: relative;">
+                        <input type="radio" name="bandera2" id="bandera2-no" value="0" style="position: absolute; opacity: 0; cursor: pointer;">
+                        <label for="bandera2-no" style="display: block; padding: 1.2rem; border: 2px solid #708090; border-radius: 12px; text-align: center; cursor: pointer; background: rgba(112, 128, 144, 0.2); transition: all 0.3s ease; font-weight: 600;">
+                            ✓ NO - Trayectoria independiente y por mérito
+                        </label>
+                    </div>
+                    <div style="position: relative;">
+                        <input type="radio" name="bandera2" id="bandera2-si" value="1" style="position: absolute; opacity: 0; cursor: pointer;">
+                        <label for="bandera2-si" style="display: block; padding: 1.2rem; border: 2px solid #708090; border-radius: 12px; text-align: center; cursor: pointer; background: rgba(112, 128, 144, 0.2); transition: all 0.3s ease; font-weight: 600;">
+                            🚩 SÍ - Tiene familiar en cargo político
+                        </label>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(255, 107, 107, 0.15); border: 2px solid #FF6B6B; padding: 1.5rem; border-radius: 12px; margin-top: 1.5rem;">
+                    <p><strong>⚠️ Si la respuesta es SÍ:</strong> Este indicador revela privilegio heredado versus mérito ciudadano. Se bloquearán automáticamente <strong>8 preguntas</strong> relacionadas con historia de superación propia, autonomía organizacional y cultura no dinástica.</p>
+                </div>
+            </div>
+            
+            <!-- BANDERA ROJA 3: INVESTIGACIONES JUDICIALES -->
+            <div class="bandera-roja-section" style="background: rgba(8, 37, 103, 0.8); border: 3px solid #FF6B6B; border-radius: 20px; padding: 2.5rem; margin: 2rem 0;">
+                <h3 style="color: #FF6B6B; text-align: center; margin-bottom: 1.5rem; font-family: var(--font-display); font-size: 1.8rem;">
+                    <span style="background: #FF6B6B; color: #082567; padding: 0.3rem 0.8rem; border-radius: 8px; margin-right: 0.5rem; font-size: 0.9rem; font-weight: 700; font-family: var(--font-mono);">FILTRO 3</span>
+                    Investigaciones Judiciales Activas
+                </h3>
+                
+                <p style="font-size: 1.1rem; line-height: 1.7; margin-bottom: 1.5rem;">
+                    ¿El candidato tiene actualmente <strong>procesos judiciales activos</strong>, investigaciones en curso, o ha sido condenado en primera o segunda instancia (aunque esté apelando) por delitos de corrupción, abuso de poder, violencia de género, peculado, cohecho, o delitos graves?
+                </p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+                    <div style="position: relative;">
+                        <input type="radio" name="bandera3" id="bandera3-no" value="0" style="position: absolute; opacity: 0; cursor: pointer;">
+                        <label for="bandera3-no" style="display: block; padding: 1.2rem; border: 2px solid #708090; border-radius: 12px; text-align: center; cursor: pointer; background: rgba(112, 128, 144, 0.2); transition: all 0.3s ease; font-weight: 600;">
+                            ✓ NO - Sin investigaciones judiciales graves
+                        </label>
+                    </div>
+                    <div style="position: relative;">
+                        <input type="radio" name="bandera3" id="bandera3-si" value="1" style="position: absolute; opacity: 0; cursor: pointer;">
+                        <label for="bandera3-si" style="display: block; padding: 1.2rem; border: 2px solid #708090; border-radius: 12px; text-align: center; cursor: pointer; background: rgba(112, 128, 144, 0.2); transition: all 0.3s ease; font-weight: 600;">
+                            🚩 SÍ - Tiene investigaciones activas
+                        </label>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(255, 107, 107, 0.15); border: 2px solid #FF6B6B; padding: 1.5rem; border-radius: 12px; margin-top: 1.5rem;">
+                    <p><strong>⚠️ Si la respuesta es SÍ:</strong> Este es un <strong>indicador crítico</strong>. PERO, para no pecar de severos ante posibles denuncias sin fundamento, este filtro requiere <strong>validación territorial comunitaria</strong> (ver abajo).</p>
+                </div>
+                
+                <!-- VALIDACIÓN TERRITORIAL -->
+                <div id="validacion-territorial" style="display: none; background: rgba(15, 82, 186, 0.2); border: 2px solid #B0C4DE; border-radius: 16px; padding: 2rem; margin: 2rem 0;">
+                    <h3 style="font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 1.5rem; color: #B0C4DE; text-align: center;">
+                        🧵 Validación Territorial Comunitaria
+                    </h3>
+                    
+                    <div style="background: rgba(176, 196, 222, 0.1); border-left: 4px solid #B0C4DE; padding: 1.5rem; margin-bottom: 2rem; border-radius: 8px;">
+                        <p style="margin-bottom: 1rem;"><strong style="color: #B0C4DE;">📍 Metodología ALPHA:</strong> La justicia formal puede ser lenta o politizada. La comunidad que conoce al candidato tiene una lectura más certera de la credibilidad de las acusaciones.</p>
+                        <p><strong>Necesitas encuestar a 15 personas del municipio del candidato</strong> con el siguiente perfil diverso:</p>
+                    </div>
+                    
+                    <div style="background: rgba(8, 37, 103, 0.5); border-left: 4px solid #51CF66; padding: 1.5rem; margin: 1.5rem 0; border-radius: 8px;">
+                        <h4 style="color: #51CF66; margin-bottom: 1rem;">👥 3 Líderes Comunitarios:</h4>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">Presidentes de JAC o líderes sociales reconocidos</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">Personas con arraigo territorial y credibilidad comunitaria</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">Que NO sean militantes del candidato</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: rgba(8, 37, 103, 0.5); border-left: 4px solid #51CF66; padding: 1.5rem; margin: 1.5rem 0; border-radius: 8px;">
+                        <h4 style="color: #51CF66; margin-bottom: 1rem;">🧑 3 Ciudadanos Activos:</h4>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">Sin militancia política visible</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">Votantes informados y participativos</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">Personas con criterio propio</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: rgba(8, 37, 103, 0.5); border-left: 4px solid #51CF66; padding: 1.5rem; margin: 1.5rem 0; border-radius: 8px;">
+                        <h4 style="color: #51CF66; margin-bottom: 1rem;">👨‍🎓 3 Jóvenes (18-30 años):</h4>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">1 de zona urbana central</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">1 de zona periférica o rural</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">1 estudiante universitario o técnico</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: rgba(8, 37, 103, 0.5); border-left: 4px solid #51CF66; padding: 1.5rem; margin: 1.5rem 0; border-radius: 8px;">
+                        <h4 style="color: #51CF66; margin-bottom: 1rem;">👩 3 Mujeres (diferentes edades):</h4>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">1 mujer adulta mayor (50+ años)</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">1 mujer adulta (30-50 años)</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">1 mujer joven (18-30 años)</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: rgba(8, 37, 103, 0.5); border-left: 4px solid #51CF66; padding: 1.5rem; margin: 1.5rem 0; border-radius: 8px;">
+                        <h4 style="color: #51CF66; margin-bottom: 1rem;">🗺️ 3 Personas de Zonas Geográficas Diversas:</h4>
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">1 de zona rural (si aplica)</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">1 de zona periférica urbana</li>
+                            <li style="margin-bottom: 0.5rem; line-height: 1.6;">1 de zona central urbana</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: rgba(255, 107, 107, 0.15); border: 2px solid #FF6B6B; border-radius: 12px; padding: 1.5rem; margin: 1.5rem 0;">
+                        <h4 style="color: #FF6B6B; margin-bottom: 1rem; font-size: 1.2rem;">📋 Pregunta a cada una de las 15 personas:</h4>
+                        <p style="font-size: 1.05rem; font-style: italic; margin: 1rem 0; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                            "Conociendo al candidato <strong id="nombreCandidatoValidacion" style="color: #B0C4DE;"></strong> y las investigaciones judiciales que enfrenta, ¿consideras que estas acusaciones son creíbles y fundamentadas, o crees que son denuncias políticas sin sustento?"
+                        </p>
+                        <p style="margin-top: 1rem;">⚪ Las acusaciones SON CREÍBLES (tiene fundamento)<br>
+                        ⚪ Las acusaciones NO SON CREÍBLES (denuncia política)</p>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <label for="validacionCreibles" style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #B0C4DE; font-size: 1.1rem;">
+                            ¿Cuántas de las 15 personas dijeron que las acusaciones SON CREÍBLES? *
+                        </label>
+                        <input type="number" id="validacionCreibles" min="0" max="15" placeholder="Número entre 0 y 15" 
+                               style="width: 100%; padding: 1rem; border: 2px solid #4682B4; border-radius: 12px; background: rgba(249, 248, 255, 0.1); color: #F9F8FF; font-family: var(--font-body); font-size: 1rem;">
+                        <small style="display: block; margin-top: 0.5rem; color: #B0C4DE; font-size: 0.9rem;">
+                            ⚖️ Si 8 o más personas (mayoría) dicen que SON CREÍBLES → Se activa el bloqueo automático del Criterio 3
+                        </small>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <label for="perfilesEncuestados" style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #B0C4DE; font-size: 1.1rem;">
+                            Registra los perfiles encuestados (opcional pero recomendado):
+                        </label>
+                        <textarea id="perfilesEncuestados" placeholder="Ej: Líderes: Juan Pérez (JAC), María López (Org Social), Pedro Gómez (Activista)..." 
+                                  style="width: 100%; min-height: 100px; padding: 1rem; border: 2px solid #4682B4; border-radius: 12px; background: rgba(249, 248, 255, 0.1); color: #F9F8FF; font-family: var(--font-body); font-size: 1rem; resize: vertical;"></textarea>
+                        <small style="display: block; margin-top: 0.5rem; color: #B0C4DE; font-size: 0.9rem;">
+                            Esto ayuda a verificar la diversidad de la muestra y fortalece el rigor del diagnóstico
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn-start" onclick="procesarBanderasYContinuar()" style="width: 100%; padding: 1.5rem; margin-top: 2rem;">
+                ✅ Procesar Filtros y Continuar al Diagnóstico
+            </button>
+        </section>
+        
+        <div id="diagnostico" class="hidden">
+            <div class="progress-container">
+                <div class="progress-text" id="progressText">Criterio 1 de 5</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <section id="criterio1" class="criterio-section active">
+                <div class="criterio-header">
+                    <div class="criterio-numero">CRITERIO 1 / 5</div>
+                    <h2 class="criterio-titulo">📖 Historia Genuina de Transformación</h2>
+                    <p class="criterio-descripcion">
+                        Un líder cuya vida habla más fuerte que sus palabras. Alguien con coherencia que inspira, 
+                        con una historia auténtica de transformación social o personal.
+                    </p>
+                </div>
+                <div id="preguntas-criterio1"></div>
+                <div class="navigation">
+                    <button class="btn-nav primary" onclick="siguienteCriterio(1)">Siguiente Criterio →</button>
+                </div>
+            </section>
+            
+            <section id="criterio2" class="criterio-section">
+                <div class="criterio-header">
+                    <div class="criterio-numero">CRITERIO 2 / 5</div>
+                    <h2 class="criterio-titulo">⚡ Capacidad Transformadora</h2>
+                    <p class="criterio-descripcion">
+                        Saber convertir problemas críticos en grandes oportunidades. Tener el proyecto en los 7 órganos: 
+                        piel (sensibilidad), corazón (pasión), cabeza (visión), sangre (tejido social), 
+                        esqueleto (estructura), manos (seguimiento), pies (impacto tangible).
+                    </p>
+                </div>
+                <div id="preguntas-criterio2"></div>
+                <div class="navigation">
+                    <button class="btn-nav" onclick="anteriorCriterio(2)">← Anterior</button>
+                    <button class="btn-nav primary" onclick="siguienteCriterio(2)">Siguiente Criterio →</button>
+                </div>
+            </section>
+            
+            <section id="criterio3" class="criterio-section">
+                <div class="criterio-header">
+                    <div class="criterio-numero">CRITERIO 3 / 5</div>
+                    <h2 class="criterio-titulo">⚖️ Trayectoria con Responsabilidad</h2>
+                    <p class="criterio-descripcion">
+                        Política hecha con ética. ¿Cómo ha usado su poder en el pasado? ¿Qué dicen 
+                        las comunidades que ha acompañado? Los hechos respaldan sus palabras.
+                    </p>
+                </div>
+                <div id="preguntas-criterio3"></div>
+                <div class="navigation">
+                    <button class="btn-nav" onclick="anteriorCriterio(3)">← Anterior</button>
+                    <button class="btn-nav primary" onclick="siguienteCriterio(3)">Siguiente Criterio →</button>
+                </div>
+            </section>
+            
+            <section id="criterio4" class="criterio-section">
+                <div class="criterio-header">
+                    <div class="criterio-numero">CRITERIO 4 / 5</div>
+                    <h2 class="criterio-titulo">🤝 Ecosistema Confiable</h2>
+                    <p class="criterio-descripcion">
+                        No elegimos solo a una persona, elegimos al equipo que la acompaña. La confianza 
+                        se construye con hechos, no con discursos. Un liderazgo sano se rodea de personas 
+                        que construyen futuro.
+                    </p>
+                </div>
+                <div id="preguntas-criterio4"></div>
+                <div class="navigation">
+                    <button class="btn-nav" onclick="anteriorCriterio(4)">← Anterior</button>
+                    <button class="btn-nav primary" onclick="siguienteCriterio(4)">Siguiente Criterio →</button>
+                </div>
+            </section>
+            
+            <section id="criterio5" class="criterio-section">
+                <div class="criterio-header">
+                    <div class="criterio-numero">CRITERIO 5 / 5</div>
+                    <h2 class="criterio-titulo">🌱 «Cultura Organizacional Deliberada Y De Crecimiento ALPHA»</h2>
+                    <p class="criterio-descripcion">
+                        Un proyecto que no muere si el líder se va. Un buen líder no acumula poder, 
+                        lo multiplica. Crea autonomía y continuidad en manos de su gente.
+                    </p>
+                </div>
+                <div id="preguntas-criterio5"></div>
+                <div class="navigation">
+                    <button class="btn-nav" onclick="anteriorCriterio(5)">← Anterior</button>
+                    <button class="btn-nav primary" onclick="verResultados()">Ver Resultados 🎯</button>
+                </div>
+            </section>
+        </div>
+        
+        <section id="resultados" class="resultados">
+            <div class="resultado-header">
+                <h2>🎯 Diagnóstico Forense Completo</h2>
+                <p class="candidato-analizado" id="candidatoResultado"></p>
+                <p class="cargo-analizado" id="cargoResultado"></p>
+            </div>
+            
+            <div class="promedio-final">
+                <h3>Calificación Final</h3>
+                <div class="calificacion-grande" id="promedioFinal">0.0</div>
+                <div class="interpretacion" id="interpretacion"></div>
+            </div>
+            
+            <div id="detallesCriterios"></div>
+            
+            <div class="conclusion">
+                <h3>💭 Reflexión Final</h3>
+                <p id="conclusionTexto"></p>
+                <p style="margin-top: 2rem; font-weight: 600; color: var(--perlado);">
+                    🧵✨ ¡Tu voto vale y construye futuro! No votamos solos: votamos como comunidad que sueña y construye «Esperanzía» juntos.
+                </p>
+            </div>
+            
+            <button class="btn-reiniciar" onclick="reiniciar()">
+                🔄 Analizar Otro Candidato
+            </button>
+        </section>
+        
+        <footer class="footer">
+            <img src="https://i.imgur.com/twSFmew.png" alt="ALPHAS Consulting" class="footer-logo">
+            <div class="contacto">
+                📧 <a href="/cdn-cgi/l/email-protection#701c111a05171114111d111503040211313c20383130171d11191c5e131f1d"><span class="__cf_email__" data-cfemail="3c505d56495b5d585d515d594f484e5d7d706c747d7c5b515d5550125f5351">[email&#160;protected]</span></a>
+            </div>
+            <div class="contacto">
+                📱 <a href="https://wa.me/573193864348" target="_blank">+57 319 386 4348</a>
+            </div>
+            <p class="firma">
+                Basado en «La Jugada Maestra» por «El ArtEZano De La Política»
+            </p>
+        </footer>
+    </div>
+    
+    <script>
+        // ========================================================================
+        // CONFIGURACIÓN
+        // ========================================================================
+        
+        // URL del Google Apps Script - ACTUALIZADA CON TU URL
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOF0B-8jLcvTOw11Unn_rr6dH57b0l0h19K8trwgiRMFL-MLnREFRr1BzvZMXIWbI/exec';
+        
+        // ========================================================================
+        // PREGUNTAS
+        // ========================================================================
+        
+        const preguntas = {
+            criterio1: [
+                "¿El candidato tiene una historia personal documentada de superación de adversidades?",
+                "¿Su trayectoria muestra coherencia entre lo que dice y lo que ha hecho?",
+                "¿Existen testimonios verificables de personas que han sido impactadas por su liderazgo?",
+                "¿Ha demostrado valentía al defender causas impopulares pero justas?",
+                "¿Su historia inspira genuinamente a diferentes sectores de la comunidad?",
+                "¿Hay evidencia pública de momentos donde puso el bien común por encima de su beneficio personal?",
+                "¿Personas de diferentes ideologías reconocen su autenticidad?",
+                "¿Su transformación personal se refleja en transformación comunitaria visible?",
+                "¿Cuenta su historia desde la humildad y no desde el protagonismo?",
+                "¿Su historia muestra aprendizaje de errores y crecimiento genuino?"
+            ],
+            criterio2: [
+                "¿Muestra sensibilidad genuina ante las necesidades de la gente más humilde? (PIEL)",
+                "¿Demuestra pasión y sentido de pertenencia real con lo público? (CORAZÓN)",
+                "¿Tiene una visión estratégica clara y compartida con su comunidad? (CABEZA)",
+                "¿Ha construido tejido social fuerte y redes de confianza verificables? (SANGRE)",
+                "¿Cuenta con estructuras organizativas sostenibles, no solo de campaña? (ESQUELETO)",
+                "¿Tiene sistemas de seguimiento y rendición de cuentas transparentes? (MANOS)",
+                "¿Sus proyectos han dejado impacto tangible y medible en el territorio? (PIES)",
+                "¿Convierte problemas complejos en oportunidades claras de transformación?",
+                "¿Escucha activamente antes de proponer soluciones?",
+                "¿Integra los 7 órganos de manera coherente en su propuesta?"
+            ],
+            criterio3: [
+                "¿Hay evidencia pública de que ha usado el poder de manera ética?",
+                "¿Las comunidades que ha acompañado hablan positivamente de su gestión?",
+                "¿Ha enfrentado investigaciones por corrupción o abuso de poder? (SI = 0)",
+                "¿Rinde cuentas de manera voluntaria y transparente?",
+                "¿Ha defendido públicamente causas contra la corrupción?",
+                "¿Su patrimonio es coherente con sus ingresos declarados?",
+                "¿Ha trabajado con poblaciones vulnerables sin instrumentalizarlas?",
+                "¿Tiene trayectoria documentada de defensa de lo público?",
+                "¿Ha renunciado a privilegios para defender principios éticos?",
+                "¿Personas de otros partidos reconocen su integridad?"
+            ],
+            criterio4: [
+                "¿Su equipo tiene trayectoria verificable en servicio público o social?",
+                "¿Las personas que lo rodean tienen historias de transformación propias?",
+                "¿Hay diversidad real (género, edad, origen) en su equipo cercano?",
+                "¿Su equipo muestra coherencia con los valores que el candidato predica?",
+                "¿Existen líderes reconocidos de la comunidad respaldándolo activamente?",
+                "¿Su equipo tiene expertise técnico en las áreas críticas de gobierno?",
+                "¿Las personas de su equipo tienen reputación de honestidad en sus comunidades?",
+                "¿Hay continuidad de personas comprometidas, no solo operadores de campaña?",
+                "¿Su equipo muestra capacidad de diálogo con sectores diversos?",
+                "¿Las organizaciones sociales serias respaldan su candidatura?"
+            ],
+            criterio5: [
+                "¿Existen procesos organizativos que funcionan más allá del candidato?",
+                "¿Ha formado líderes que ahora actúan con autonomía?",
+                "¿Su movimiento tiene documentación, metodologías y memoria institucional?",
+                "¿Hay evidencia de que delega poder real, no solo tareas?",
+                "¿Existen espacios de toma de decisiones colectivas y democráticas?",
+                "¿Su proyecto sobreviviría si el candidato no pudiera continuar?",
+                "¿Ha construido escuelas de formación o espacios de pedagogía política?",
+                "¿Promueve liderazgos diversos y no solo réplicas de sí mismo?",
+                "¿Su «Cultura Organizacional Deliberada Y De Crecimiento ALPHA» está explícita y es conocida por su equipo?",
+                "¿Existen rituales, símbolos y narrativas que trascienden al líder individual?"
+            ]
+        };
+        
+        // Estado
+        let respuestas = {
+            criterio1: [], criterio2: [], criterio3: [], criterio4: [], criterio5: []
+        };
+        
+        let datosUsuario = {
+            nombre: '', email: '', telefono: '', municipio: '', sector: '', barrio: ''
+        };
+        
+        let candidatoNombre = '';
+        let candidatoCargo = '';
+        
+        // ========================================================================
+        // FUNCIONES
+        // ========================================================================
+        
+        function generarParticulas() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                p.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(p);
+            }
+        }
+        
+        function generarPreguntas(criterio) {
+            const container = document.getElementById(`preguntas-${criterio}`);
+            container.innerHTML = '';
+            
+            preguntas[criterio].forEach((pregunta, i) => {
+                const preguntaId = `${criterio}-${i}`;
+                const bloqueada = preguntasBloqueadas.has(preguntaId);
+                
+                const div = document.createElement('div');
+                div.className = 'pregunta' + (bloqueada ? ' bloqueada' : '');
+                div.style.animationDelay = (i * 0.1) + 's';
+                
+                div.innerHTML = `
+                    <div class="pregunta-numero">PREGUNTA ${i + 1}/10</div>
+                    <div class="pregunta-texto">${pregunta}</div>
+                    <div class="opciones">
+                        <div class="opcion si">
+                            <input type="radio" name="${criterio}-q${i}" id="${criterio}-q${i}-si" value="1" ${bloqueada ? 'disabled' : ''}>
+                            <label for="${criterio}-q${i}-si">✓ SÍ PASA (1)</label>
+                        </div>
+                        <div class="opcion no">
+                            <input type="radio" name="${criterio}-q${i}" id="${criterio}-q${i}-no" value="0" ${bloqueada ? 'disabled checked' : ''}>
+                            <label for="${criterio}-q${i}-no">✗ NO PASA (0)</label>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(div);
+                
+                // Si está bloqueada, marcar automáticamente como 0
+                if (bloqueada) {
+                    setTimeout(() => {
+                        const inputNo = div.querySelector(`input[name="${criterio}-q${i}"][value="0"]`);
+                        if (inputNo) {
+                            inputNo.checked = true;
+                            console.log(`   ✅ Pregunta ${preguntaId} auto-marcada como 0`);
+                        }
+                    }, 100);
+                }
+            });
+        }
+        
+        function validarEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+        
+        function iniciarDiagnostico() {
+            const nombre = document.getElementById('nombreUsuario').value.trim();
+            const email = document.getElementById('emailUsuario').value.trim();
+            const telefono = document.getElementById('telefonoUsuario').value.trim();
+            const municipio = document.getElementById('municipioUsuario').value.trim();
+            const sector = document.getElementById('sectorUsuario').value.trim();
+            const barrio = document.getElementById('barrioUsuario').value.trim();
+            
+            candidatoNombre = document.getElementById('nombreCandidato').value.trim();
+            candidatoCargo = document.getElementById('cargo').value;
+            
+            if (!nombre) { alert('Por favor ingresa tu nombre completo.'); return; }
+            if (!email || !validarEmail(email)) { alert('Por favor ingresa un correo válido.'); return; }
+            if (!municipio || !sector || !barrio) { alert('Por favor completa tu ubicación.'); return; }
+            if (!candidatoNombre || !candidatoCargo) { alert('Por favor completa los datos del candidato.'); return; }
+            
+            datosUsuario = { nombre, email, telefono, municipio, sector, barrio };
+            
+            document.getElementById('inicio').classList.add('hidden');
+            document.getElementById('diagnostico').classList.remove('hidden');
+            
+            for (let i = 1; i <= 5; i++) generarPreguntas(`criterio${i}`);
+            
+            actualizarProgreso();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function actualizarProgreso() {
+            const actual = document.querySelector('.criterio-section.active').id.replace('criterio', '');
+            const progreso = (actual / 5) * 100;
+            document.getElementById('progressText').textContent = `Criterio ${actual} de 5`;
+            document.getElementById('progressFill').style.width = progreso + '%';
+        }
+        
+        function guardarRespuestasCriterio(num) {
+            const criterio = `criterio${num}`;
+            const resp = [];
+            
+            for (let i = 0; i < 10; i++) {
+                const preguntaId = `${criterio}-${i}`;
+                const bloqueada = preguntasBloqueadas.has(preguntaId);
+                
+                if (bloqueada) {
+                    // Pregunta bloqueada = automáticamente 0
+                    resp.push(0);
+                } else {
+                    // Pregunta normal - verificar que esté respondida
+                    const r = document.querySelector(`input[name="${criterio}-q${i}"]:checked`);
+                    if (!r) {
+                        alert('Por favor responde todas las preguntas no bloqueadas.');
+                        return false;
+                    }
+                    resp.push(parseInt(r.value));
+                }
+            }
+            
+            respuestas[criterio] = resp;
+            console.log(`✅ Respuestas guardadas para ${criterio}:`, resp);
+            return true;
+        }
+        
+        function siguienteCriterio(actual) {
+            if (!guardarRespuestasCriterio(actual)) return;
+            document.getElementById(`criterio${actual}`).classList.remove('active');
+            document.getElementById(`criterio${actual + 1}`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            actualizarProgreso();
+        }
+        
+        function anteriorCriterio(actual) {
+            document.getElementById(`criterio${actual}`).classList.remove('active');
+            document.getElementById(`criterio${actual - 1}`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            actualizarProgreso();
+        }
+        
+        function calcularCalificacion(criterio) {
+            return respuestas[criterio].reduce((sum, val) => sum + val, 0);
+        }
+        
+        async function guardarEnGoogleSheets(datos) {
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+                console.log('✅ Datos guardados en Google Sheets');
+                return true;
+            } catch (error) {
+                console.error('❌ Error:', error);
+                return false;
+            }
+        }
+        
+        function generarTextoResultados(calificaciones, promedio) {
+            const titulos = {
+                criterio1: 'Historia Genuina',
+                criterio2: 'Capacidad Transformadora',
+                criterio3: 'Politica Responsable',
+                criterio4: 'Ecosistema Confiable',
+                criterio5: 'Cultura Organizacional ALPHA'
+            };
+            
+            // Determinar interpretación
+            let interpretacion, nivelTexto;
+            if (promedio >= 8.0) {
+                interpretacion = 'ALTAMENTE RECOMENDABLE';
+                nivelTexto = 'EXCELENTE';
+            } else if (promedio >= 6.0) {
+                interpretacion = 'ACEPTABLE CON RESERVAS';
+                nivelTexto = 'BUENO';
+            } else if (promedio >= 4.0) {
+                interpretacion = 'CUESTIONABLE';
+                nivelTexto = 'REGULAR';
+            } else {
+                interpretacion = 'NO RECOMENDABLE';
+                nivelTexto = 'DEFICIENTE';
+            }
+            
+            // Información de banderas rojas
+            let banderasActivas = [];
+            if (banderasRojas.bandera1) banderasActivas.push('Gasto Desproporcionado');
+            if (banderasRojas.bandera2) banderasActivas.push('Nepotismo Politico');
+            if (banderasRojas.bandera3) banderasActivas.push('Investigaciones Judiciales');
+            
+            let txt = `╔════════════════════════════════════════╗\n`;
+            txt += `║  DIAGNOSTICO FORENSE DE CANDIDATOS    ║\n`;
+            txt += `║  Sistema Operativo Vivo ALPHA         ║\n`;
+            txt += `╚════════════════════════════════════════╝\n\n`;
+            
+            txt += `Basado en "La Jugada Maestra"\n`;
+            txt += `Por "El ArtEZano De La Politica"\n\n`;
+            
+            txt += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+            txt += `CANDIDATO ANALIZADO\n`;
+            txt += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+            
+            txt += `Nombre: ${candidatoNombre}\n`;
+            txt += `Cargo: ${candidatoCargo}\n\n`;
+            
+            txt += `Analizado por: ${datosUsuario.nombre}\n`;
+            txt += `Ubicacion: ${datosUsuario.barrio}, ${datosUsuario.sector}\n`;
+            txt += `Municipio: ${datosUsuario.municipio}\n\n`;
+            
+            txt += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+            txt += `RESULTADO FINAL\n`;
+            txt += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+            
+            txt += `CALIFICACION: ${promedio.toFixed(1)}/10 - ${nivelTexto}\n\n`;
+            txt += `INTERPRETACION:\n`;
+            txt += `>> ${interpretacion}\n\n`;
+            
+            if (banderasActivas.length > 0) {
+                txt += `BANDERAS ROJAS DETECTADAS:\n`;
+                banderasActivas.forEach(b => {
+                    txt += `  - ${b}\n`;
+                });
+                
+                if (banderasRojas.bandera3 && banderasRojas.validacionTerritorial !== null) {
+                    txt += `\nValidacion Territorial:\n`;
+                    txt += `${banderasRojas.validacionTerritorial}/15 personas confirmaron credibilidad\n`;
+                }
+                txt += `\n`;
+            }
+            
+            txt += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+            txt += `DESGLOSE POR CRITERIO\n`;
+            txt += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+            
+            Object.keys(calificaciones).forEach(c => {
+                const cal = calificaciones[c];
+                let nivel = '';
+                if (cal >= 8) nivel = 'Excelente';
+                else if (cal >= 6) nivel = 'Bueno';
+                else if (cal >= 4) nivel = 'Regular';
+                else nivel = 'Deficiente';
+                
+                txt += `${titulos[c]}:\n`;
+                txt += `  ${cal}/10 - ${nivel}\n\n`;
+            });
+            
+            txt += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+            txt += `CONCLUSION\n`;
+            txt += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+            
+            if (promedio >= 8.0) {
+                txt += `Este candidato cumple con estandares muy altos\n`;
+                txt += `de integridad, capacidad transformadora y\n`;
+                txt += `responsabilidad politica.\n\n`;
+                txt += `RECOMENDACION: Altamente favorable para\n`;
+                txt += `consideracion electoral seria.\n`;
+            } else if (promedio >= 6.0) {
+                txt += `Este candidato cumple con estandares aceptables\n`;
+                txt += `pero presenta areas de mejora importantes.\n\n`;
+                txt += `RECOMENDACION: Viable con reservas.\n`;
+                txt += `Requiere seguimiento ciudadano activo.\n`;
+            } else if (promedio >= 4.0) {
+                txt += `Este candidato presenta deficiencias\n`;
+                txt += `significativas en varios criterios criticos.\n\n`;
+                txt += `RECOMENDACION: Cuestionable.\n`;
+                txt += `Requiere analisis adicional profundo.\n`;
+            } else {
+                txt += `Este candidato NO cumple con los minimos\n`;
+                txt += `eticos y operativos esperados para servicio\n`;
+                txt += `publico de calidad.\n\n`;
+                txt += `RECOMENDACION: No recomendable para\n`;
+                txt += `ejercicio de cargo publico.\n`;
+            }
+            
+            txt += `\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+            txt += `Tu voto vale y construye futuro.\n`;
+            txt += `No votamos solos: votamos como comunidad\n`;
+            txt += `que suena y construye "Esperanzia" juntos.\n\n`;
+            
+            txt += `Contacto:\n`;
+            txt += `Email: lajugadamaestraALPHA@gmail.com\n`;
+            txt += `WhatsApp: +57 319 386 4348\n\n`;
+            
+            txt += `Sistema Operativo Vivo ALPHA\n`;
+            txt += `Version 2.0 - Diagnostico Forense\n`;
+            txt += `El ArtEZano De La Politica\n`;
+            
+            return txt;
+        }
+        
+        function enviarPorWhatsApp(telefono, mensaje) {
+            if (!telefono) return;
+            
+            // Limpiar teléfono (solo números)
+            let tel = telefono.replace(/\D/g, '');
+            
+            // Si NO empieza con 57 (código Colombia), agregarlo
+            if (!tel.startsWith('57')) {
+                tel = '57' + tel;
+            }
+            
+            const url = `https://wa.me/${tel}?text=${encodeURIComponent(mensaje)}`;
+            window.open(url, '_blank');
+        }
+        
+        async function verResultados() {
+            if (!guardarRespuestasCriterio(5)) return;
+            
+            const calificaciones = {
+                criterio1: calcularCalificacion('criterio1'),
+                criterio2: calcularCalificacion('criterio2'),
+                criterio3: calcularCalificacion('criterio3'),
+                criterio4: calcularCalificacion('criterio4'),
+                criterio5: calcularCalificacion('criterio5')
+            };
+            
+            const promedio = Object.values(calificaciones).reduce((sum, val) => sum + val, 0) / 5;
+            
+            // Calcular interpretación
+            let interpretacionTexto;
+            if (promedio >= 8.0) interpretacionTexto = '🌟 ALTAMENTE RECOMENDABLE';
+            else if (promedio >= 6.0) interpretacionTexto = '✅ ACEPTABLE CON RESERVAS';
+            else if (promedio >= 4.0) interpretacionTexto = '⚠️ CUESTIONABLE';
+            else interpretacionTexto = '❌ NO RECOMENDABLE';
+            
+            const datosCompletos = {
+                timestamp: new Date().toISOString(),
+                nombreUsuario: datosUsuario.nombre,
+                emailUsuario: datosUsuario.email,
+                telefonoUsuario: datosUsuario.telefono,
+                municipioUsuario: datosUsuario.municipio,
+                sectorUsuario: datosUsuario.sector,
+                barrioUsuario: datosUsuario.barrio,
+                nombreCandidato: candidatoNombre,
+                cargoCandidato: candidatoCargo,
+                historiaGenuina: calificaciones.criterio1,
+                capacidadTransformadora: calificaciones.criterio2,
+                politicaResponsable: calificaciones.criterio3,
+                ecosistemaConfiable: calificaciones.criterio4,
+                culturaViva: calificaciones.criterio5,
+                promedioFinal: promedio.toFixed(1),
+                interpretacion: interpretacionTexto,
+                banderaGasto: banderasRojas.bandera1 ? 'SÍ' : 'NO',
+                banderaNepotismo: banderasRojas.bandera2 ? 'SÍ' : 'NO',
+                banderaInvestigaciones: banderasRojas.bandera3 ? 'SÍ' : 'NO',
+                validacionTerritorial: banderasRojas.validacionTerritorial !== null ? banderasRojas.validacionTerritorial + '/15' : 'N/A',
+                bloqueoActivado: banderasRojas.bloqueoActivado ? 'SÍ' : 'NO',
+                perfilesEncuestados: banderasRojas.perfilesEncuestados || '',
+                respuestas: JSON.stringify(respuestas)
+            };
+            
+            await guardarEnGoogleSheets(datosCompletos);
+            
+            const textoResultados = generarTextoResultados(calificaciones, promedio);
+            
+            const mailto = `mailto:${datosUsuario.email}?subject=${encodeURIComponent('Diagnóstico Forense: ' + candidatoNombre)}&body=${encodeURIComponent(textoResultados)}`;
+            window.location.href = mailto;
+            
+            if (datosUsuario.telefono) {
+                setTimeout(() => enviarPorWhatsApp(datosUsuario.telefono, textoResultados), 2000);
+            }
+            
+            mostrarResultadosEnPantalla(calificaciones, promedio);
+        }
+        
+        function mostrarResultadosEnPantalla(calificaciones, promedio) {
+        console.log('📊 Mostrando resultados con nota de descargo');
+        
+        // Forzar visibilidad de la nota de descargo
+        setTimeout(function() {
+            var nota = document.querySelector('.nota-resultados-disclaimer');
+            if (nota) {
+                nota.style.display = 'block';
+                nota.style.visibility = 'visible';
+                console.log('✓ Nota de descargo visible');
+            }
+        }, 100);
+
+            document.getElementById('diagnostico').classList.add('hidden');
+            document.getElementById('resultados').classList.remove('hidden');
+            
+            document.getElementById('candidatoResultado').textContent = candidatoNombre;
+            document.getElementById('cargoResultado').textContent = candidatoCargo;
+            document.getElementById('promedioFinal').textContent = promedio.toFixed(1) + '/10';
+            
+            let interpretacion, color;
+            if (promedio >= 8) { interpretacion = '🌟 ALTAMENTE RECOMENDABLE'; color = 'var(--glaciar)'; }
+            else if (promedio >= 6) { interpretacion = '✅ ACEPTABLE CON RESERVAS'; color = 'var(--acero)'; }
+            else if (promedio >= 4) { interpretacion = '⚠️ CUESTIONABLE'; color = 'var(--pizarra)'; }
+            else { interpretacion = '❌ NO RECOMENDABLE'; color = 'var(--pizarra)'; }
+            
+            const interElement = document.getElementById('interpretacion');
+            interElement.textContent = interpretacion;
+            interElement.style.color = color;
+            
+            const titulos = {
+                criterio1: '📖 Historia Genuina',
+                criterio2: '⚡ Capacidad Transformadora',
+                criterio3: '⚖️ Política Responsable',
+                criterio4: '🤝 Ecosistema Confiable',
+                criterio5: '🌱 «Cultura Organizacional Deliberada Y De Crecimiento ALPHA»'
+            };
+            
+            const container = document.getElementById('detallesCriterios');
+            container.innerHTML = '';
+            
+            Object.keys(calificaciones).forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'resultado-criterio';
+                const calif = calificaciones[c];
+                const pct = (calif / 10) * 100;
+                div.innerHTML = `
+                    <h4>${titulos[c]}</h4>
+                    <div class="puntaje-criterio">
+                        <span class="puntaje-numero">${calif}/10</span>
+                        <div class="barra-puntaje">
+                            <div class="barra-puntaje-fill" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            let conclusion;
+            if (promedio >= 8) {
+                conclusion = `${candidatoNombre} demuestra criterios sólidos de liderazgo transformador según «El Sistema Operativo Vivo ALPHA». Los resultados sugieren coherencia, capacidad y compromiso genuino con el servicio público. Este análisis indica un candidato con alto potencial para generar transformación positiva en ${candidatoCargo}.`;
+            } else if (promedio >= 6) {
+                conclusion = `${candidatoNombre} muestra algunos criterios positivos pero con áreas de mejora significativas. Se recomienda profundizar en la investigación sobre los aspectos con calificación baja antes de tomar una decisión electoral definitiva.`;
+            } else if (promedio >= 4) {
+                conclusion = `El análisis de ${candidatoNombre} revela serias deficiencias en criterios fundamentales de liderazgo. Se recomienda considerar otras opciones y exigir mayor transparencia y evidencia de capacidad transformadora antes de otorgar el voto.`;
+            } else {
+                conclusion = `Los resultados del diagnóstico forense de ${candidatoNombre} indican carencias críticas en la mayoría de criterios evaluados. Elegir este candidato representaría un alto riesgo para la transformación que nuestra comunidad necesita.`;
+            }
+            
+            document.getElementById('conclusionTexto').textContent = conclusion;
+            
+            const mensaje = document.createElement('div');
+            mensaje.className = 'mensaje-envio';
+            mensaje.innerHTML = `
+                <h3>✅ Resultados Enviados</h3>
+                <p>📧 Revisa tu correo: <strong>${datosUsuario.email}</strong></p>
+                ${datosUsuario.telefono ? `<p>📱 Revisa tu WhatsApp: <strong>${datosUsuario.telefono}</strong></p>` : ''}
+                <p style="font-size: 0.9rem; color: var(--glaciar); margin-top: 1rem;">
+                    También hemos guardado tu análisis en nuestra base de datos territorial.
+                </p>
+            `;
+            
+            const resultSection = document.getElementById('resultados');
+            resultSection.insertBefore(mensaje, resultSection.firstChild);
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // ========================================================================
+        // SISTEMA DE BANDERAS ROJAS V2.0
+        // ========================================================================
+        
+        // Variables globales para banderas
+        let banderasRojas = {
+            bandera1: false, // Gasto de dinero
+            bandera2: false, // Nepotismo
+            bandera3: false, // Investigaciones judiciales (procesado después de validación)
+            validacionTerritorial: null, // 0-15
+            perfilesEncuestados: '',
+            bloqueoActivado: false
+        };
+        
+        let preguntasBloqueadas = new Set();
+        
+        // Mapeo de preguntas bloqueadas por cada bandera
+        const bloqueosPorBandera = {
+            bandera1: { // Gasto de dinero
+                criterio1: [5], // Pregunta 6: bien común sobre beneficio
+                criterio2: [0, 1], // Preguntas 1-2: sensibilidad, pasión
+                criterio3: [2, 3, 5] // Preguntas 3,4,6: investigaciones, rendición cuentas, patrimonio
+            },
+            bandera2: { // Nepotismo
+                criterio1: [0, 3, 5], // Preguntas 1,4,6: adversidades, valentía, bien común
+                criterio3: [9], // Pregunta 10: otros partidos reconocen
+                criterio4: [0, 3], // Preguntas 1,4: trayectoria equipo, coherencia
+                criterio5: [5, 7] // Preguntas 6,8: proyecto sobrevive, liderazgos diversos
+            },
+            bandera3: { // Investigaciones judiciales (si validación positiva)
+                criterio1: [1, 3, 5], // Preguntas 2,4,6: coherencia, valentía, bien común
+                criterio3: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], // TODO el criterio 3
+                criterio4: [6] // Pregunta 7: reputación honestidad
+            }
+        };
+        
+        // Función para ir a Banderas Rojas
+        function irABanderasRojas() {
+            console.log('🔍 irABanderasRojas()');
+            
+            // ===== VALIDACIÓN MODO PRIVACIDAD =====
+            // Si es modo anónimo (sin guardar), establecer valores dummy y continuar
+            if (modoPrivacidad === 'sin-guardar') {
+                console.log('🔓 Modo anónimo: estableciendo valores dummy');
+                
+                // Valores dummy para evitar validaciones
+                datosUsuario = {
+                    nombre: 'Usuario Anónimo',
+                    email: 'anonimo@diagnostico.com',
+                    telefono: '',
+                    municipio: 'N/A',
+                    sector: 'N/A',
+                    barrio: 'N/A'
+                };
+                
+                // Pedir solo datos del candidato
+                candidatoNombre = prompt('Nombre del candidato a evaluar:');
+                if (!candidatoNombre) {
+                    alert('Necesitas ingresar el nombre del candidato');
+                    return;
+                }
+                
+                candidatoCargo = prompt('Cargo al que aspira (Ej: Alcaldía, Senado):');
+                if (!candidatoCargo) {
+                    alert('Necesitas ingresar el cargo');
+                    return;
+                }
+                
+                console.log('✅ Datos dummy establecidos + candidato:', candidatoNombre);
+                
+                // Actualizar nombre del candidato en validación territorial
+                const nombreValidacion = document.getElementById('nombreCandidatoValidacion');
+                if (nombreValidacion) {
+                    nombreValidacion.textContent = candidatoNombre;
+                }
+                
+                // Ir directo a banderas rojas
+                document.getElementById('inicio').classList.add('hidden');
+                document.getElementById('banderas-rojas').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return; // IMPORTANTE: salir de la función aquí
+            }
+            // ===== FIN VALIDACIÓN MODO PRIVACIDAD =====
+
+            
+            // Validar datos del usuario
+            const nombre = document.getElementById('nombreUsuario').value.trim();
+            const email = document.getElementById('emailUsuario').value.trim();
+            const telefono = document.getElementById('telefonoUsuario').value.trim();
+            const municipio = document.getElementById('municipioUsuario').value.trim();
+            const sector = document.getElementById('sectorUsuario').value.trim();
+            const barrio = document.getElementById('barrioUsuario').value.trim();
+            
+            candidatoNombre = document.getElementById('nombreCandidato').value.trim();
+            candidatoCargo = document.getElementById('cargo').value;
+            
+            // Validaciones
+            if (!nombre) { alert('Por favor ingresa tu nombre completo.'); return; }
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { 
+                alert('Por favor ingresa un correo electrónico válido.'); 
+                return; 
+            }
+            if (!municipio || !sector || !barrio) { 
+                alert('Por favor completa tu ubicación (municipio, sector y barrio).'); 
+                return; 
+            }
+            if (!candidatoNombre || !candidatoCargo) { 
+                alert('Por favor completa los datos del candidato a analizar.'); 
+                return; 
+            }
+            
+            // Guardar datos del usuario
+            datosUsuario = { nombre, email, telefono, municipio, sector, barrio };
+            
+            console.log('✅ Datos validados:', { nombre, email, candidatoNombre, candidatoCargo });
+            
+            // Actualizar nombre del candidato en validación territorial
+            const nombreValidacion = document.getElementById('nombreCandidatoValidacion');
+            if (nombreValidacion) {
+                nombreValidacion.textContent = candidatoNombre;
+            }
+            
+            // Cambiar de vista
+            document.getElementById('inicio').classList.add('hidden');
+            document.getElementById('banderas-rojas').classList.remove('hidden');
+            
+            console.log('✅ Vista cambiada a Banderas Rojas');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Función para calcular qué preguntas bloquear
+        function calcularPreguntasBloqueadas() {
+            preguntasBloqueadas.clear();
+            
+            console.log('🔍 Calculando bloqueos con banderas:', banderasRojas);
+            
+            // Procesar cada bandera activa
+            ['bandera1', 'bandera2', 'bandera3'].forEach(bandera => {
+                if (banderasRojas[bandera]) {
+                    const bloqueos = bloqueosPorBandera[bandera];
+                    Object.keys(bloqueos).forEach(criterio => {
+                        bloqueos[criterio].forEach(index => {
+                            const preguntaId = `${criterio}-${index}`;
+                            preguntasBloqueadas.add(preguntaId);
+                            console.log(`   🚫 Bloqueada: ${preguntaId}`);
+                        });
+                    });
+                }
+            });
+            
+            console.log(`✅ Total de preguntas bloqueadas: ${preguntasBloqueadas.size}`);
+        }
+        
+        // Función para procesar banderas y continuar
+        function procesarBanderasYContinuar() {
+            console.log('🔍 procesarBanderasYContinuar()');
+            
+            // Leer respuestas de banderas 1 y 2
+            const b1 = document.querySelector('input[name="bandera1"]:checked');
+            const b2 = document.querySelector('input[name="bandera2"]:checked');
+            const b3 = document.querySelector('input[name="bandera3"]:checked');
+            
+            if (!b1 || !b2 || !b3) {
+                alert('Por favor responde las 3 banderas rojas antes de continuar.');
+                return;
+            }
+            
+            // Guardar banderas 1 y 2
+            banderasRojas.bandera1 = (b1.value === '1');
+            banderasRojas.bandera2 = (b2.value === '1');
+            
+            console.log('📊 Banderas 1 y 2:', { 
+                bandera1: banderasRojas.bandera1, 
+                bandera2: banderasRojas.bandera2 
+            });
+            
+            // Procesar bandera 3 (investigaciones judiciales)
+            if (b3.value === '1') {
+                // Tiene investigaciones - requiere validación territorial
+                const validacion = document.getElementById('validacionCreibles').value;
+                
+                if (!validacion || validacion === '') {
+                    alert('Debes completar la validación territorial: ¿Cuántas personas dijeron que las acusaciones SON creíbles?');
+                    return;
+                }
+                
+                const numCreibles = parseInt(validacion);
+                
+                if (numCreibles < 0 || numCreibles > 15) {
+                    alert('El número debe estar entre 0 y 15.');
+                    return;
+                }
+                
+                const perfiles = document.getElementById('perfilesEncuestados').value.trim();
+                
+                banderasRojas.validacionTerritorial = numCreibles;
+                banderasRojas.perfilesEncuestados = perfiles;
+                
+                // Si 8 o más dijeron "creíble" → Se activa bandera 3
+                banderasRojas.bloqueoActivado = (numCreibles >= 8);
+                banderasRojas.bandera3 = banderasRojas.bloqueoActivado;
+                
+                console.log('📊 Bandera 3:', {
+                    validacionTerritorial: numCreibles,
+                    bloqueoActivado: banderasRojas.bloqueoActivado
+                });
+                
+            } else {
+                // No tiene investigaciones
+                banderasRojas.bandera3 = false;
+                banderasRojas.bloqueoActivado = false;
+                banderasRojas.validacionTerritorial = null;
+                
+                console.log('📊 Bandera 3: No tiene investigaciones');
+            }
+            
+            // Calcular preguntas bloqueadas
+            calcularPreguntasBloqueadas();
+            
+            // Generar preguntas para todos los criterios
+            for (let i = 1; i <= 5; i++) {
+                generarPreguntas(`criterio${i}`);
+            }
+            
+            // Cambiar de vista
+            document.getElementById('banderas-rojas').classList.add('hidden');
+            document.getElementById('diagnostico').classList.remove('hidden');
+            
+            actualizarProgreso();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            console.log('✅ Iniciando diagnóstico con bloqueos aplicados');
+        }
+        
+        // Event listener para mostrar/ocultar validación territorial
+        document.addEventListener('DOMContentLoaded', function() {
+            const radios = document.querySelectorAll('input[name="bandera3"]');
+            radios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const validacionDiv = document.getElementById('validacion-territorial');
+                    if (this.value === '1') {
+                        validacionDiv.style.display = 'block';
+                        console.log('📋 Validación territorial mostrada');
+                    } else {
+                        validacionDiv.style.display = 'none';
+                        console.log('📋 Validación territorial ocultada');
+                    }
+                });
+            });
+        });
+        
+        function reiniciar() {
+            respuestas = { criterio1: [], criterio2: [], criterio3: [], criterio4: [], criterio5: [] };
+            datosUsuario = { nombre: '', email: '', telefono: '', municipio: '', sector: '', barrio: '' };
+            candidatoNombre = '';
+            candidatoCargo = '';
+            
+            document.getElementById('nombreUsuario').value = '';
+            document.getElementById('emailUsuario').value = '';
+            document.getElementById('telefonoUsuario').value = '';
+            document.getElementById('municipioUsuario').value = '';
+            document.getElementById('sectorUsuario').value = '';
+            document.getElementById('barrioUsuario').value = '';
+            document.getElementById('nombreCandidato').value = '';
+            document.getElementById('cargo').value = '';
+            
+            document.getElementById('resultados').classList.add('hidden');
+            document.getElementById('inicio').classList.remove('hidden');
+            
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`criterio${i}`).classList.remove('active');
+            }
+            document.getElementById('criterio1').classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Generar partículas al cargar
+        generarParticulas();
+    
+
+// ===== PROTOCOLO CIUDADANO =====
+function verificarChecklist() {
+    var check1 = document.getElementById('check1').checked;
+    var check2 = document.getElementById('check2').checked;
+    var check3 = document.getElementById('check3').checked;
+    var check4 = document.getElementById('check4').checked;
+    var check5 = document.getElementById('check5').checked;
+    var check6 = document.getElementById('check6').checked;
+    
+    var btnContinuar = document.getElementById('btn-continuar-protocolo');
+    var mensaje = document.getElementById('mensaje-checklist');
+    
+    var todosChecked = check1 && check2 && check3 && check4 && check5 && check6;
+    
+    if (todosChecked) {
+        btnContinuar.disabled = false;
+        btnContinuar.className = 'btn-protocolo-enabled';
+        btnContinuar.innerHTML = 'Acepto y continuo al Diagnostico';
+        mensaje.innerHTML = 'Listo para continuar';
+        mensaje.style.color = '#4CAF50';
+    } else {
+        btnContinuar.disabled = true;
+        btnContinuar.className = 'btn-protocolo-disabled';
+        btnContinuar.innerHTML = 'Acepto y continuo al Diagnostico';
+        mensaje.innerHTML = 'Debes marcar todas las casillas';
+        mensaje.style.color = '#F57C00';
+    }
+    
+    // Actualizar estilo
+    var labels = document.querySelectorAll('.checkbox-card');
+    labels.forEach(function(label) {
+        var checkbox = label.querySelector('input[type="checkbox"]');
+        if (checkbox && checkbox.checked) {
+            label.classList.add('checked');
+        } else {
+            label.classList.remove('checked');
+        }
+    });
+}
+
+function cerrarProtocolo() {
+    var protocoloScreen = document.getElementById('protocolo-screen');
+    protocoloScreen.classList.add('hidden');
+    
+    // Guardar registro minimo
+    var registroMinimo = {
+        fechaAceptacion: new Date().toISOString(),
+        versionProtocolo: 'v1.0',
+        timestamp: Date.now()
+    };
+    
+    sessionStorage.setItem('protocoloAceptado', 'true');
+    sessionStorage.setItem('registroProtocolo', JSON.stringify(registroMinimo));
+    
+    console.log('Protocolo aceptado:', registroMinimo);
+    
+    // Scroll suave
+    document.querySelector('.container').scrollIntoView({ behavior: 'smooth' });
+}
+
+function descargarProtocoloPDF() {
+    var texto = '';
+    texto += 'PROTOCOLO CIUDADANO DE EVALUACION FORENSE RESPONSABLE\n';
+    texto += 'Version 1.0 - Enero 2026\n';
+    texto += 'Sistema Operativo Vivo ALPHA\n\n';
+    texto += '==================================================\n\n';
+    texto += 'PROPOSITO\n';
+    texto += 'Reducir sesgos personales y ordenar evidencia\n\n';
+    texto += 'PRINCIPIOS RECTORES\n';
+    texto += '- Ninguna opinion vale mas que un hecho\n';
+    texto += '- Un solo dato nunca decide\n';
+    texto += '- Dudar es sano; confirmar es obligatorio\n';
+    texto += '- Si no puedes explicarlo, no lo des por valido\n\n';
+    texto += '==================================================\n\n';
+    texto += 'I. VERIFICACION DE FUENTES\n';
+    texto += 'F1: Documentos oficiales\n';
+    texto += 'F2: Periodismo verificado\n';
+    texto += 'F3: Testimonios (minimo 2)\n';
+    texto += 'F4: Redes sociales (no cuenta sola)\n\n';
+    texto += '==================================================\n\n';
+    texto += 'II. PONDERACION DE EVIDENCIA\n';
+    texto += 'Verde: 3+ evidencias F1/F2\n';
+    texto += 'Amarillo: Mezcla F2 y F3\n';
+    texto += 'Rojo: Mayoria F3 o F4\n\n';
+    texto += '==================================================\n\n';
+    texto += 'III. CONTROL INTEREVALUADOR\n';
+    texto += '1. Tu completas formulario\n';
+    texto += '2. Otra persona lo completa\n';
+    texto += '3. Comparan diferencias\n\n';
+    texto += '==================================================\n\n';
+    texto += 'PROTECCION DE PRIVACIDAD\n';
+    texto += 'Solo guardamos: fecha/hora y version\n';
+    texto += 'NO guardamos: nombre, opiniones, resultados\n\n';
+    texto += '==================================================\n\n';
+    texto += 'ALPHAS Consulting\n';
+    texto += 'El ArtEZano De La Politica\n';
+    
+    try {
+        var blob = new Blob([texto], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'Protocolo_Ciudadano_v1.0.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        alert('Protocolo descargado exitosamente');
+    } catch(error) {
+        console.error('Error:', error);
+        alert('Error al descargar. Intenta de nuevo.');
+    }
+}
+
+// Verificar si ya acepto el protocolo
+window.addEventListener('DOMContentLoaded', function() {
+    var protocoloAceptado = sessionStorage.getItem('protocoloAceptado');
+    if (protocoloAceptado === 'true') {
+        document.getElementById('protocolo-screen').classList.add('hidden');
+    }
+});
+
+
+// ===== GESTIÓN DE PRIVACIDAD =====
+var modoPrivacidad = null; // 'sin-guardar' o 'con-guardar'
+
+function seleccionarPrivacidad(modo) {
+    modoPrivacidad = modo;
+    
+    // Actualizar UI
+    document.getElementById('card-sin-guardar').classList.remove('selected');
+    document.getElementById('card-con-guardar').classList.remove('selected');
+    
+    if (modo === 'sin-guardar') {
+        document.getElementById('card-sin-guardar').classList.add('selected');
+        document.getElementById('radio-sin-guardar').checked = true;
+    } else {
+        document.getElementById('card-con-guardar').classList.add('selected');
+        document.getElementById('radio-con-guardar').checked = true;
+    }
+    
+    // Habilitar botón
+    var btn = document.getElementById('btn-continuar-privacidad');
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor = 'pointer';
+    btn.innerHTML = '✅ Continuar al Diagnóstico';
+}
+
+function continuarSegunPrivacidad() {
+    if (!modoPrivacidad) {
+        alert('Por favor selecciona una opción');
+        return;
+    }
+    
+    // Ocultar sección de privacidad
+    document.getElementById('eleccion-privacidad').classList.add('hidden');
+    
+    if (modoPrivacidad === 'sin-guardar') {
+        // Modo sin guardar: ir directo a Banderas Rojas
+        // Ocultar toda la sección de datos personales
+        document.getElementById('inicio').style.display = 'none';
+        
+        // Mostrar banderas rojas
+        irABanderasRojas();
+    } else {
+        // Modo con guardar: mostrar formulario de datos
+        document.getElementById('inicio').classList.remove('hidden');
+        document.getElementById('inicio').scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+// Modificar la función de finalización para manejar ambos modos
+var finalizarDiagnosticoOriginal = window.finalizarDiagnostico;
+
+window.finalizarDiagnostico = function() {
+    // Ejecutar la lógica original
+    if (typeof finalizarDiagnosticoOriginal === 'function') {
+        finalizarDiagnosticoOriginal();
+    }
+    
+    // Agregar nota de descargo en resultados
+    setTimeout(function() {
+        var resultadoDiv = document.getElementById('resultado');
+        if (resultadoDiv && !document.getElementById('nota-descargo-agregada')) {
+            var notaDescargo = document.createElement('div');
+            notaDescargo.id = 'nota-descargo-agregada';
+            notaDescargo.className = 'nota-resultados-disclaimer';
+            notaDescargo.innerHTML = '<h3>⚖️ Importante sobre este diagnóstico</h3>' +
+                '<p><strong>Este diagnóstico refleja la información disponible y el criterio aplicado por quien evalúa.</strong><br>' +
+                'No constituye una verdad absoluta ni una condena.<br><br>' +
+                'Es una herramienta ciudadana para <em>pensar mejor</em>, no para confirmar prejuicios.</p>';
+            
+            // Insertar al inicio del div de resultados
+            resultadoDiv.insertBefore(notaDescargo, resultadoDiv.firstChild);
+        }
+    }, 500);
+    
+    // Si es modo sin guardar, no enviar datos
+    if (modoPrivacidad === 'sin-guardar') {
+        console.log('Modo sin guardar: No se envían datos personales');
+        // Opcional: mostrar mensaje de que puede descargar
+        alert('Resultados listos. Puedes descargarlos usando el botón de descarga.');
+    }
+};
+</script>
+</body>
+</html>
